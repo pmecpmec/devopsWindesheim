@@ -44,3 +44,7 @@ Daarna draait de app op http://localhost:8080. De healthcheck staat op `/health`
 4. **Security**: Trivy scant de image en de dependencies. Bij een kritieke kwetsbaarheid met fix stopt de pipeline
 5. **Release**: alleen bij een push naar `main` of een versie-tag (`v*`). De geteste image gaat naar `ghcr.io/pmecpmec/devopswindesheim` met de tags `latest` en `sha-<commit>`. Een versie-tag krijgt ook een GitHub Release
 6. **Deploy**: alleen bij een push naar `main`. GitHub Pages krijgt de site uit de image in de registry
+
+## Monitoring en beheer
+
+Start de monitoring met `docker compose up -d`. Het dashboard staat op http://localhost:3000/d/teamplanner. Zie [monitoringinstructies](docs/devops/monitoring.md) en het [beheersdocument](docs/devops/beheersdocument.md).

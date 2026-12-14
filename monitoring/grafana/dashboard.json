@@ -1,0 +1,115 @@
+{
+  "uid": "teamplanner",
+  "refresh": "15s",
+  "version": 1,
+  "panels": [
+    {
+      "title": "Beschikbaarheid nu",
+      "type": "timeseries",
+      "id": 1,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "options": {
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "y": 0,
+        "x": 0,
+        "w": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "expr": "probe_success"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Gemiddelde responstijd over 5 minuten",
+      "type": "timeseries",
+      "id": 2,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "options": {
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "y": 8,
+        "x": 0,
+        "w": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "expr": "avg_over_time(probe_duration_seconds[5m])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "title": "Geslaagde probes over 5 minuten",
+      "type": "timeseries",
+      "id": 3,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "options": {
+        "legend": {
+          "placement": "bottom",
+          "displayMode": "list"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "y": 16,
+        "x": 0,
+        "w": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "{{instance}}",
+          "expr": "avg_over_time(probe_success[5m])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "title": "Teamplanner monitoring",
+  "time": {
+    "to": "now",
+    "from": "now-15m"
+  },
+  "schemaVersion": 41
+}
