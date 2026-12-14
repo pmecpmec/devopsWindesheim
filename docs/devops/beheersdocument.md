@@ -92,7 +92,7 @@ Deze uitwerking komt uit `keuzelog.md`. De daarin als voorstel gemarkeerde keuze
 
 De geplande opzet gebruikt Docker Compose met Grafana, Prometheus en de blackbox exporter. Het dashboard moet beschikbaarheid, gemiddelde responstijd en het percentage geslaagde probes tonen. De definitie en het tijdvenster van elke KPI moeten bij de grafiek staan. Een losse duurmeting is onvoldoende bewijs voor een gemiddelde responstijd.
 
-De Compose-configuratie, datasource, dashboard en startinstructies zijn toegevoegd. De dashboard-API bevat de drie verwachte panelen en de publieke site levert een geslaagde probe op. Zie `monitoring.md` voor de controleprocedure. Screenshots en de storingstest moeten nog worden vastgelegd. Beschrijf daarbij welke URL gemeten wordt, welk gedrag bij een storing zichtbaar is en hoe de beheerder die storing onderzoekt.
+De Compose-configuratie, datasource, dashboard en startinstructies zijn toegevoegd. De dashboard-API bevat de drie verwachte panelen en de publieke site levert een geslaagde probe op. Zie `monitoring.md` voor de controleprocedure. De storingstest heeft het verloop 1 naar 0 naar 1 aangetoond. Zie `verificatie-2026-12-14.md` voor het controlebewijs. Screenshots moeten nog worden toegevoegd. Beschrijf daarbij welke URL gemeten wordt, welk gedrag bij een storing zichtbaar is en hoe de beheerder die storing onderzoekt.
 
 ## 7. Peerreview en verbetering
 
@@ -111,4 +111,5 @@ Bewaar de naam en rol van de reviewer, datum, beoordeelde commit, oorspronkelijk
 - [ ] Keuzes door Pedro laten nalopen en voorstellen definitief maken.
 - [ ] Individuele reflectie schrijven vanuit de vier leeruitkomsten.
 - [ ] Deadline, inleverbak en acceptatie van de deploymentvorm bij Bram bevestigen.
+
 
