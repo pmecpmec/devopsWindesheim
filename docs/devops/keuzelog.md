@@ -30,3 +30,7 @@ Status "voorstel" betekent: technisch uitgevoerd, Pedro moet de reden nog bevest
 | Coverage (regels) | 66,5% (1392 van 2092), over 38 van de 39 bestanden in `lib/` (`main.dart` laadt geen test) | |
 | Unit- en widgettests | 155, allemaal groen | |
 | Goss-tests | 7, allemaal groen | |
+
+## Monitoring toegevoegd op 14 december 2026
+
+Docker Compose start Grafana, Prometheus, blackbox exporter en de app uit GHCR. Configuratie en dashboard staan in de repository. De probes meten de container en Pages afzonderlijk. Dit maakt de opzet zonder cloudaccount reproduceerbaar. De dashboards gebruiken een meetvenster van vijf minuten en een interval van vijftien seconden. De lokale Grafana-poort is uitsluitend op localhost bereikbaar.
