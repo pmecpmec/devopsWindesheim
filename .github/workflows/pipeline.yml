@@ -200,6 +200,15 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
 
+      - name: Stoppen bij kritieke dependency met beschikbare fix
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
   release:
     name: Release naar GHCR
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))

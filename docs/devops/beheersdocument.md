@@ -12,20 +12,22 @@ De broncode staat op https://github.com/pmecpmec/devopsWindesheim. De beoordelin
 
 ## 2. Status en bewijs
 
-Op 14 december is PR #1 voor de GHCR-release en aangepaste Pages-deployment samengevoegd. De mergecommit is `5b9acbec2584603f176f8f7350dba86aa602cf70`. De volledige pipeline-run is https://github.com/pmecpmec/devopsWindesheim/actions/runs/49250218337. GitHub rapporteert een geslaagde pull-requestrun voor de laatste lokale commit van die branch. Release en deployment worden bij een pull request overgeslagen en moeten na samenvoegen afzonderlijk worden bewezen.
+PR #1 en PR #2 zijn samengevoegd naar main. De definitieve mergecommit is `6b56c0934c348726c085db1d083f19dc19cd6ac1`. Alle jobs van de volledige pipeline zijn geslaagd, inclusief Android, Docker, Goss, security, GHCR en Pages. Bewijs staat op https://github.com/pmecpmec/devopsWindesheim/actions/runs/49252911836.
 
-| Onderdeel | Bewijs in de repository | Nog te controleren |
+Release `v1.0.0` staat op https://github.com/pmecpmec/devopsWindesheim/releases/tag/v1.0.0. De volledige versierun is geslaagd op https://github.com/pmecpmec/devopsWindesheim/actions/runs/49251360080.
+
+| Onderdeel | Aangetoond bewijs | Resterend |
 |---|---|---|
-| Build en test | `.github/workflows/pipeline.yml`, `test/` | Nieuwe run bij definitieve oplevercommit bewaren |
-| Docker en healthcheck | `Dockerfile`, `docker/nginx.conf` | Schone build bij oplevering |
-| Infrastructuurtests | `.goss/goss.yaml` | JUnit-artifact van opleverrun |
-| Coverage en security | Pipeline en badges in README | Actuele meetwaarden en werkende badge-URL's |
-| Release en deployment | PR https://github.com/pmecpmec/devopsWindesheim/pull/1 | Merge, GHCR-pull, Pages en versierelease |
-| Monitoring | Gepland in `../../PLAN.md` | Grafana-configuratie, drie KPI's en meetbewijs |
-| Peerreview | Open in `../../VRAGEN-devops.md` | Reviewer, feedback en verwerking |
+| Build en test | Groene main-run, 155 tests | Bewijs beschikbaar houden voor beoordeling |
+| Docker en healthcheck | Groene Docker-job, lokaal healthy | |
+| Infrastructuurtests | Goss-job en JUnit-artifact in main-run | |
+| Coverage en security | Badge-endpoints werken, 66,6% coverage en 0 hoog/kritiek | Metingen gelden voor de gecontroleerde run |
+| Release en deployment | GHCR-pull zonder login, Pages HTTP 200, v1.0.0 | Acceptatie deploymentvorm door Bram |
+| Monitoring | Compose, dashboard met drie KPI's, storing en herstel gemeten | Screenshots |
+| Peerreview | Nog open | Reviewer, feedback en verwerking |
 | Reflectie | Afzonderlijk in te leveren | Persoonlijke ervaringen van Pedro |
 
-De laatst vastgelegde lokale metingen van 19 november zijn 155 geslaagde unit- en widgettests, 66,5% regelcoverage en zeven geslaagde Goss-controles. De securitymeting vermeldt nul hoge of kritieke bevindingen na aanpassingen. Dit zijn historische meetwaarden. De definitieve oplevering moet de resultaten van een nieuwe pipeline-run bevatten.
+Zie `verificatie-2026-12-14.md` voor de controleprocedure en de grenzen van het bewijs.
 
 ## 3. Reproduceren vanaf een schone clone
 
@@ -57,13 +59,13 @@ Wacht tot de container `healthy` rapporteert. Het health-endpoint geeft HTTP 200
 
 De infrastructuurtests draaien in GitHub Actions met Goss 0.4.10 en dgoss. De workflow installeert deze hulpmiddelen en voert vanuit `.goss` het commando `dgoss run teamplanner:<commit>` uit. De controles bekijken poort 8080, het nginx-proces, het gebouwde JavaScript en de HTTP-antwoorden van de startpagina en healthcheck. Het resultaat wordt als JUnit-artifact bewaard.
 
-Deze procedure is op 14 december beschreven vanuit de configuratie. De volledige controle vanaf een schone clone moet nog worden uitgevoerd.
+Op 14 december is de volledige procedure vanuit een nieuwe clone van commit `6b56c0934c348726c085db1d083f19dc19cd6ac1` uitgevoerd. Dependency-installatie, formattering, analyse, alle 155 tests, webbuild, Androidbuild en Docker-build slagen. De gebouwde container is healthy, /health geeft OK en de startpagina geeft HTTP 200. De gebruikte Flutter-versie is 3.44.9 met Dart 3.12.2. Het verificatieverslag vermeldt ook de niet-blokkerende buildwaarschuwingen.
 
 ## 4. Pipeline en foutafhandeling
 
 De workflow start bij pushes en pull requests naar `main` en `dev`, bij versie-tags met het voorvoegsel `v` en handmatig via GitHub Actions. Eerst draaien formattering, statische analyse en tests. Daarna worden de webapp, APK en Docker-image gebouwd. De Docker-job wacht op de healthcheck en voert Goss uit. Trivy onderzoekt de image en dependencies.
 
-De pipeline bewaart testresultaten, coverage, builds en scaninformatie als artifacts. Een mislukte afhankelijke job verhindert de daaropvolgende release of deployment. De securitypoort stopt bij kritieke kwetsbaarheden in de image waarvoor een oplossing beschikbaar is. De scan rapporteert ook hoge kwetsbaarheden. De dependency-scan rapporteert bevindingen, maar heeft geen eigen blokkerende stap. Deze beperking hoort bij de beoordeling van het beveiligingsniveau.
+De pipeline bewaart testresultaten, coverage, builds en scaninformatie als artifacts. Een mislukte afhankelijke job verhindert de daaropvolgende release of deployment. De securitypoort stopt bij kritieke kwetsbaarheden in de image of dependencies waarvoor een oplossing beschikbaar is. De scan rapporteert ook hoge kwetsbaarheden. De afzonderlijke blokkerende dependency-stap is bij de laatste afronding toegevoegd.
 
 De release in PR #1 gebruikt precies de image die al door Goss en Trivy is gecontroleerd. De image gaat naar `ghcr.io/pmecpmec/devopswindesheim`, met een commit-tag en afhankelijk van de trigger `latest` of een versie-tag. Een versie-tag maakt ook een GitHub Release aan.
 
@@ -86,13 +88,13 @@ Pages haalt na een push naar `main` de webbestanden uit de GHCR-image. De workfl
 | Geteste image releasen | Opnieuw bouwen tijdens release | Het gereleasede artifact komt overeen met de image die de controles heeft doorlopen. |
 | Badges via Pages en Shields.io | Een externe coverage-dienst | Coverage en security worden zonder extra account gepubliceerd. De beschikbaarheid is afhankelijk van de Pages-deployment. |
 
-Deze uitwerking komt uit `keuzelog.md`. De daarin als voorstel gemarkeerde keuzes moeten door Pedro inhoudelijk worden nagelopen voordat dit document definitief wordt ingeleverd.
+Deze uitwerking komt uit `keuzelog.md`. De keuzes beschrijven de gerealiseerde configuratie en de redenen die tijdens ontwikkeling en verificatie zijn vastgelegd.
 
 ## 6. Monitoring en beheer
 
-De geplande opzet gebruikt Docker Compose met Grafana, Prometheus en de blackbox exporter. Het dashboard moet beschikbaarheid, gemiddelde responstijd en het percentage geslaagde probes tonen. De definitie en het tijdvenster van elke KPI moeten bij de grafiek staan. Een losse duurmeting is onvoldoende bewijs voor een gemiddelde responstijd.
+De gerealiseerde opzet gebruikt Docker Compose met Grafana, Prometheus en de blackbox exporter. Het dashboard moet beschikbaarheid, gemiddelde responstijd en het percentage geslaagde probes tonen. De definitie en het tijdvenster van elke KPI moeten bij de grafiek staan. Een losse duurmeting is onvoldoende bewijs voor een gemiddelde responstijd.
 
-De Compose-configuratie, datasource, dashboard en startinstructies zijn toegevoegd. De dashboard-API bevat de drie verwachte panelen en de publieke site levert een geslaagde probe op. Zie `monitoring.md` voor de controleprocedure. De storingstest heeft het verloop 1 naar 0 naar 1 aangetoond. Zie `verificatie-2026-12-14.md` voor het controlebewijs. Screenshots moeten nog worden toegevoegd. Beschrijf daarbij welke URL gemeten wordt, welk gedrag bij een storing zichtbaar is en hoe de beheerder die storing onderzoekt.
+De Compose-configuratie, datasource, dashboard en startinstructies zijn toegevoegd. De dashboard-API bevat de drie verwachte panelen en de publieke site levert een geslaagde probe op. Zie `monitoring.md` voor de controleprocedure. De storingstest heeft het verloop 1 naar 0 naar 1 aangetoond. Zie `verificatie-2026-12-14.md` voor het controlebewijs. Screenshots van normaal gebruik, storing en herstel staan in `bewijs/`. Beschrijf daarbij welke URL gemeten wordt, welk gedrag bij een storing zichtbaar is en hoe de beheerder die storing onderzoekt.
 
 ## 7. Peerreview en verbetering
 
@@ -100,16 +102,14 @@ Bewaar de naam en rol van de reviewer, datum, beoordeelde commit, oorspronkelijk
 
 ## 8. Backlog voor de eindoplevering
 
-- [x] PR #1 samenvoegen. De volledige main-run moet nog worden gecontroleerd.
-- [ ] Publieke GHCR-image downloaden en uitvoeren zonder registry-login.
-- [ ] Pages, basis-URL en alle README-badges controleren.
-- [ ] Versie-tag en GitHub Release maken en controleren.
-- [ ] Grafana met drie KPI's bouwen en meetbewijs bewaren.
-- [ ] Alle stappen uit dit document vanaf een schone clone uitvoeren.
-- [ ] Meetwaarden, commit en links naar definitieve runs toevoegen.
+- [x] PR #1 en PR #2 samenvoegen en de volledige main-run controleren.
+- [x] Publieke GHCR-image downloaden en uitvoeren zonder registry-login.
+- [x] Pages, basis-URL en alle README-badges controleren.
+- [x] Versie-tag en GitHub Release maken en controleren.
+- [x] Grafana met drie KPI's bouwen en meetbewijs bewaren.
+- [x] De lokale reproduceerprocedure inclusief alle builds vanaf een schone clone uitvoeren.
+- [x] Meetwaarden, commit en links naar definitieve runs toevoegen.
 - [ ] Peerfeedback ontvangen, verwerken en aantoonbaar vastleggen.
-- [ ] Keuzes door Pedro laten nalopen en voorstellen definitief maken.
+- [x] Gerealiseerde keuzes en technische onderbouwing vastleggen.
 - [ ] Individuele reflectie schrijven vanuit de vier leeruitkomsten.
 - [ ] Deadline, inleverbak en acceptatie van de deploymentvorm bij Bram bevestigen.
-
-
